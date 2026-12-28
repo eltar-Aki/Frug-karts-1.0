@@ -86,7 +86,7 @@ function enter(socket, code, data) {
   socket.emit("room:state", {
     code,
     seed: room.seed,
-    host: room.host === socket.id,
+    host: room.host,
     players: publicPlayers(room)
   });
 
