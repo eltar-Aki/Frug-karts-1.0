@@ -338,16 +338,16 @@ function frogArt(c,col,v,paint,o){
  c.save();c.translate(-4,seatY(v));
  ell(c,-24,14,20,13,dark,4,-.5);ell(c,-10,24,17,7,col,3.5);ell(c,0,0,30,27,col,4.5);ell(c,9,7,18,16,light,0);
  const blink=((t*1.3+v)%4)<.12;
- for(const[ex,ey,er]of[[-3,-26,13],[20,-23,14]]){ell(c,ex,ey,er+2,er+2,col,4);if(blink){c.beginPath();c.moveTo(ex-er+3,ey);c.lineTo(ex+er-3,ey);c.lineWidth=4;c.stroke()}else{ell(c,ex+1,ey,er-3,er-3,'#fff',2);ell(c,ex+4,ey+1,5,6,INK,0);ell(c,ex+6,ey-2,2.2,2.2,'#fff',0)}}
+ for(const[ex,ey,er]of[[20,-23,14],[-3,-26,13]]){ell(c,ex,ey,er+2,er+2,col,4);if(blink){c.beginPath();c.moveTo(ex-er+3,ey);c.lineTo(ex+er-3,ey);c.lineWidth=4;c.stroke()}else{ell(c,ex+1,ey,er-3,er-3,'#fff',2);ell(c,ex+4,ey+1,5,6,INK,0);ell(c,ex+6,ey-2,2.2,2.2,'#fff',0)}}
  c.lineWidth=3.5;c.strokeStyle=INK;c.lineCap='round';c.beginPath();
  if(o.hurt)ell(c,20,4,6,7,'#6d1230',3);else if(o.tongue)ell(c,24,0,7,6,'#6d1230',3);else{c.moveTo(6,-1);c.quadraticCurveTo(20,11,29,-4);c.stroke()}
- ell(c,3,2,5,3.5,'rgba(255,90,140,.65)',0);ell(c,18,18,11,7,col,3.5,.4);
+ if($('sHome').hidden)ell(c,3,2,5,3.5,'rgba(255,90,140,.65)',0);ell(c,18,18,11,7,col,3.5,.4);
  c.lineCap='butt';c.restore();
 }
 function frog(c,r,ht){
  const up=r.g<0?-1:1,ang=r.gr?Math.atan(r.vx>1?r.vy/r.vx:0)*.9:Math.max(-.5,Math.min(.5,Math.atan2(r.vy,Math.max(300,r.vx))*.6)),sq=r.squash||0;
  c.save();c.translate(r.x,r.y);c.scale(1,up);c.rotate(ang);c.translate(0,14);c.scale(.76*(1+sq),.76*(1-sq));
- frogArt(c,FROG[r.fc],r.v,PAINT[r.vc],{t:clock()+(r.i||0),w:r.x/18,tongue:!!r.rope,hurt:r.inv>0||r.zp>0,speed:Math.abs(r.vx)});
+ frogArt(c,FROG[r.fc],r.v,PAINT[r.vc],{t:clock()+(r.i||0),w:r.x/18,tongue:!!r.rope&&$('sHome').hidden,hurt:r.inv>0||r.zp>0,speed:Math.abs(r.vx)});
  if(ht)hat(c,6,hatY(r.v),22,ht);
  c.restore()}
 function hills(c,VW,cam,k,base,amp,col,step){const off=cam*k;c.fillStyle=col;c.beginPath();c.moveTo(-10,1100);const s=Math.floor(off/step)-1;for(let i=s;i<s+VW/step+4;i++){const x=i*step-off,h=amp*(.55+.45*Math.abs(Math.sin(i*12.9898)));c.lineTo(x,base);c.quadraticCurveTo(x+step/2,base-h*1.5,x+step,base)}c.lineTo(VW+200,1100);c.fill()}
@@ -430,7 +430,7 @@ function draw(){
  for(const c of CU)if(c.on&&c.x>x0&&c.x<x1){const y=c.y+Math.sin(tm*3+c.x)*4;X.globalAlpha=.88;ell(X,c.x,y,19,19,`hsl(${(t*90+c.x/7)%360} 90% 65%)`,0);X.globalAlpha=1;ell(X,c.x,y,19,19,null,3.5);ell(X,c.x-6,y-8,5,3,'#fff',0,-.6);label(X,'?',c.x,y+8,23,'#fff')}
  drawTrails(X);
  for(const r of [...R].reverse()){
-  if(r.rope)tongueLine(X,r.x+15,r.y-25,r.rope.x,r.rope.y,TONGUE[r.rc]);
+  if(r.rope&&$('sHome').hidden)tongueLine(X,r.x+15,r.y-25,r.rope.x,r.rope.y,TONGUE[r.rc]);
   if(r.tb>0||r.pc>.45){const f=r.x-42;poly(X,[[f,r.y-2],[f-24-Math.random()*10,r.y+5],[f,r.y+11]],'#ff8a1f',2.5);poly(X,[[f,r.y+2],[f-12,r.y+5],[f,r.y+8]],'#ffe45c',0)}
   if(r.gr){X.globalAlpha=.25;ell(X,r.x,r.y+(r.g<0?-14:17),28,4,INK,0);X.globalAlpha=1}
   X.globalAlpha=r.inv>0&&((tm*20)|0)%2?.35:1;
@@ -472,7 +472,7 @@ function draw(){
  if(st=='count'||tm<.6){const n=Math.ceil(cd-.4),go=!(st=='count'&&n>0);label(X,go?'יאללה!':String(n),W/2,H*.44,go?84:92,go?'#4ddc4a':'#fff')}
  if(mt>0)label(X,msg,W/2,H*.27,30,'#ffe14a');
  const on=Object.values(pm),zz=ZN.some(q=>P.x>=q.a&&P.x<q.b);
- for(const b of BT()){
+ for(const b of st==='spectate'?[]:BT()){
   const down=on.includes(b.k),col=b.k=='jp'?(zz?['#b583ff','#7a45c4']:['#38c6ff','#137bc4']):b.k=='ab'?(P.ab?['#ffd23f','#d98e00']:['#8a97ad','#5d6a82']):['#ff5d8f','#bd2455'];
   const y=b.y+(down?4:0),R2=Math.min(30,b.h*.36);X.globalAlpha=.92;
   box(X,b.x,b.y+6,b.w,b.h,R2,'rgba(10,20,40,.45)',0);box(X,b.x,y,b.w,b.h,R2,col[1],0);box(X,b.x,y,b.w,b.h-9,R2,col[0],0);box(X,b.x,y,b.w,b.h,R2,null,4);
@@ -760,7 +760,7 @@ function preview(id){
  for(let i=0;i<6&&S.tr;i++){const k=((t*1.4+i/6)%1),x=-52-k*62,y=-22+Math.sin(i*2.4)*12;trailSample(c,S.tr,x,y,1-k,i)}
  c.scale(1.12,1.12);c.translate(0,Math.sin(t*3)*2);
  frogArt(c,FROG[S.fc],S.v,PAINT[S.vc],{t,w:t*4,speed:300});if(S.hat)hat(c,6,hatY(S.v),22,S.hat);
- c.restore();tongueLine(c,150,62,196,20,TONGUE[S.rc]);
+ c.restore();if(id==='preview2')tongueLine(c,150,62,196,20,TONGUE[S.rc]);
 }
 function trailSample(c,k,x,y,life,i){
  if(k==1){['#ff4f5e','#ffcf2e','#4ddc4a','#38b6ff','#c56bff'].forEach((col,j)=>{c.globalAlpha=life;c.strokeStyle=col;c.lineWidth=4.5;c.beginPath();c.moveTo(x,y-10+j*4.5);c.lineTo(x+14,y-10+j*4.5);c.stroke()});c.globalAlpha=1;return}
