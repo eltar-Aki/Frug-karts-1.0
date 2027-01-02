@@ -272,7 +272,7 @@ function step(r,h){
  }
  r.gr=false;
  const tn=TN.find(t=>r.x+r.r>=t.a&&r.x<t.b);if(tn&&!r.ug&&r.y>tn.c){r.ug=1;r.rope=null}else if(r.ug&&!tn)r.ug=0;const f0=r.ug?tn.f:fy(r.x),fr=r.ug?tn.f:fy(r.x+r.r);
- if(!z&&!r.ug&&!r.rope&&r.st<=0&&r.y+r.r>fr+8+(r.dd?Math.max(0,r.vy*h):0)){
+ if(!z&&!r.ug&&!r.rope&&r.st<=0&&r.y+r.r>fr+8+(r.dd?Math.max(0,r.vy*h)+22:0)){
   const wh=r.y+r.r-fr;if(wh>75){if(r.sh)r.sh--;else r.vx*=.4}
   r.vx=Math.max(r.vx,150);r.vy=-Math.sqrt(2*1500*(wh+60));r.st=.45;
  }
@@ -297,7 +297,7 @@ function pcol(p){const y0=p.y-6,y1=p.y+22;
  for(const a of AN)if(a.x>p.a-26&&a.x<p.b+26&&a.y>y0-26&&a.y<y1+26)return 1;
  return 0}
 function mvp(p,h){if(!p.v)return;const d=p.v*h;p.a+=d;p.b+=d;if(Math.abs(p.a-p.o)>p.m)p.v=-p.v;if(pcol(p)){p.a-=d;p.b-=d;p.v=0}}
-const BT=()=>{const s=Math.min(96,H*.2,W*.17),y=H-s-12,a=s*1.4,b=s*1.1,hh=s*.6,z=!!zoneOf(P),jx=W-12-a,jy=H-20-2*hh;return[{k:'gr',x:12,y,w:a+b+8,h:s,t:'נדנוד'},{k:'ab',x:W-20-a-b,y,w:b,h:s,t:P.ab?AB[P.ab]:''},{k:'jp',x:jx,y:y-hh-14,w:a,h:s,t:z?'כבידה':'קפיצה'},{k:'dn',x:jx,y:H-12-hh,w:a,h:hh,t:'דאש'}]};
+const BT=()=>{const s=Math.min(96,H*.2,W*.17),y=H-s-12,a=s*1.4,b=s*1.1,hh=s*.6,z=!!zoneOf(P),jx=W-12-a,jy=H-20-2*hh;return[{k:'gr',x:12,y,w:a+b+8,h:s,t:'נדנוד'},{k:'ab',x:W-20-a-b,y,w:b,h:s,t:P.ab?AB[P.ab]:''},{k:'jp',x:jx,y:y-hh-14,w:a,h:z?s+hh+14:s,t:z?'כבידה':'קפיצה'},...(z?[]:[{k:'dn',x:jx,y:H-12-hh,w:a,h:hh,t:'דאש'}])]};
 function ico(k,x,y,s){X.save();X.translate(x,y);X.strokeStyle=X.fillStyle='#fff';X.lineWidth=s*.18;X.lineCap=X.lineJoin='round';X.beginPath();
  if(k=='dn'){X.moveTo(-s*.8,-s*.6);X.lineTo(0,s*.1);X.lineTo(s*.8,-s*.6);X.moveTo(-s*.8,s*.1);X.lineTo(0,s*.8);X.lineTo(s*.8,s*.1);X.stroke()}
  else if(k=='gr'){X.arc(-s*.6,-s*.6,s*.2,0,7);X.moveTo(-s*.5,-s*.45);X.lineTo(s*.4,s*.35);X.stroke();X.beginPath();X.arc(s*.5,s*.5,s*.32,0,7);X.fill()}
@@ -888,7 +888,7 @@ function update(dt){
    if(race.tut&&tutI===2&&!tutHold&&!tutM.air&&!P.gr&&P.vy>-150){tutM.air=1;tutHold=1;$('tutText').textContent='3/'+STEPS.length+' • אתם באוויר! עכשיו החזיקו "נדנוד", ושחררו כדי לעוף';$('tutSkip').textContent='דלג';$('tutSkip').hidden=false}
    const inZone=()=>ZN.some(q=>P.x>=q.a&&P.x<q.b),flip=()=>{if(P.fz>0)return;P.g=-P.g;P.vy=1000*P.g;SFX.jump()};
    if(jumpReq){jumpReq=0;if(inZone())flip();else P.jb=.15}
-   if(dnReq){dnReq=0;if(inZone())flip();else if(!P.gr&&P.fz<=0){P.dd=1;P.rope=null;kh.gr=0;P.vy=1300*P.g;ringFx(P.x,P.y,'#fff');SFX.release()}}
+   if(dnReq){dnReq=0;if(zoneOf(P))flip();else if((!P.gr||P.g<0)&&P.fz<=0){P.g=1;P.gr=false;P.dd=1;P.rope=null;kh.gr=0;P.vy=1300;ringFx(P.x,P.y,'#fff');SFX.release()}}
    if(abReq){abReq=0;if(P.ab)usePow(P)}
    if(flipReq){flipReq=0;if(inZone())flip()}
    for(const r of R)if(r.bot)r.rb=r.x-P.x>1500?.5:r.x-P.x<-1200?1.8:1;
