@@ -281,7 +281,7 @@ function step(r,h){
  if(r.ug&&r.y-r.r<tn.c){r.y=tn.c+r.r;if(r.vy<0)r.vy=0}
  if(r.g>0&&r.vy>=0&&!r.ug)for(const p of PL)if(r.x>p.a-6&&r.x<p.b+6&&r.py+r.r<=p.y+6&&r.y+r.r>=p.y){r.y=p.y-r.r;r.vy=0;r.gr=true;r.x+=p.v*h;break}
  if(r.gr||r.rope||r.vy*r.g<0)r.dd=0;if(r.rope&&r.gr)r.rope=null;r.jb-=h;if(r.gr)r.jl=2;else if(r.wg&&r.vy>=0)r.jl=Math.min(r.jl,1);r.wg=r.gr;
- if(r.jb>0&&(r.gr||r.jl>0&&!z)){r.vy=-(r.gr?700:640)*(1+.07*((r.up||{}).jump|0))*r.g;r.jl=r.gr?1:r.jl-1;r.gr=false;r.jb=0}
+ if(r.jb>0&&(r.gr||r.jl>0&&!z)){r.vy=-(r.gr?700:640)*r.g;r.jl=r.gr?1:r.jl-1;r.gr=false;r.jb=0}
  if(r.gr&&r.g>0&&SP.some(p=>r.x>p.x&&r.x<p.x+p.w)){r.vy=-1150;r.gr=false;r.jl=1}
  if(r.inv<=0&&OB.some(o=>Math.abs(o.x-r.x)<90&&hit(r,o))){if(r.sh){r.sh--;r.inv=.8}else{r.vx*=.45;r.inv=1.2}}
  for(const c of CU)if(c.on&&!r.ab&&Math.abs(c.x-r.x)<58&&Math.abs(c.y-r.y)<80){c.on=0;const last=R.length>1&&R.every(o=>o===r||o.fin||o.x>r.x);r.ab=last&&Math.random()<.18?6:1+(Math.random()*5|0);r.at=.8+Math.random()*2.5;if(r==P){msg='יכולת: '+AB[r.ab];mt=1.2}}
@@ -638,6 +638,7 @@ const LIM={fc:FROG.length,vc:PAINT.length,v:VEHS.length,tr:TRAILS.length,hat:HAT
 const cleanLook=o=>{const l={};for(const k in LIM)l[k]=clamp(num(o&&o[k])|0,0,LIM[k]-1);return l};
 Object.assign(S,cleanLook(S));S.theme=clamp(num(S.theme)|0,0,MAPS.length);S.diff=clamp(num(S.diff,1)|0,0,3);S.bots=clamp(num(S.bots,3)|0,1,3);S.name=String(S.name||'צפרדע').slice(0,12);
 S.coins=Math.max(0,num(S.coins)|0);S.up=Object.assign({},S.up);
+if(S.up.jump){S.coins+=[0,120,360,760][S.up.jump]||0;delete S.up.jump;try{localStorage.setItem('tf2_s',JSON.stringify(S))}catch(e){}}
 const saveS=()=>store.set('s',S);
 let themeIdx=0;
 const PT=[];
@@ -1001,7 +1002,7 @@ tap('bDemo',()=>{mp=null;tutI=0;tutM={t:0};const c=newCfg([{id:'me',n:S.name,...
 let tab='col';
 function chips(box,key,names){const d=document.createElement('div');d.className='chips';names.forEach((n,i)=>{const b=document.createElement('button');b.className='btn small'+(S[key]===i?' go':'');b.textContent=n;b.onclick=()=>{audioInit();tone(600,.07,'square',.07);S[key]=i;refresh()};d.append(b)});box.append(d)}
 function dots(box,key,cols,title){if(title){const h=document.createElement('p');h.className='note';h.textContent=title;box.append(h)}const d=document.createElement('div');d.className='row';d.style.flexWrap='wrap';cols.forEach((col,i)=>{const b=document.createElement('button');b.className='sw'+(S[key]===i?' on':'');b.style.background=col;b.setAttribute('aria-label',(title||'צבע')+' '+(i+1));b.onclick=()=>{audioInit();S[key]=i;refresh()};d.append(b)});box.append(d)}
-const UPS=[['turbo','טורבו ארוך',[100,200,350]],['shield','מגן כפול',[300]],['jump','קפיצה גבוהה',[120,240,400]],['spring','קפיץ חזק',[80,160,280]]];
+const UPS=[['turbo','טורבו ארוך',[100,200,350]],['shield','מגן כפול',[300]],['spring','קפיץ חזק',[80,160,280]]];
 function shop(){
  $('wallet').textContent='יש לך '+S.coins+' מטבעות. מרוויחים לפי המקום בסיום מרוץ.';
  const L=$('shopList');L.textContent='';
